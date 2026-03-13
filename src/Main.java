@@ -56,4 +56,37 @@ public class Main {
                 .map(employee -> new EmployeeNameSalary(employee.getName(), employee.getSalary()))
                 .forEach(System.out::println);
     }
+
+    private static void displayEmployeesAvgSalaryCircle(List<Employee> emps) {
+        if (emps == null || emps.isEmpty()) return;
+
+        double avg;
+
+        double sum = 0;
+        int count = 0;
+
+        for (Employee e : emps) {
+            if (e != null) {
+                sum += e.getSalary();
+                count++;
+            }
+        }
+        if (count == 0) return;
+        avg = sum / count;
+
+
+        for (Employee e : emps) {
+            if (e != null && e.getSalary() > avg) {
+                System.out.println(e);
+            }
+        }
+
+    }
+
+    //- displays out only company names with the most amount of employees
+    static void displayBiggestCompanies(List<Employee> employees) {
+
+    }
+
+
 }
