@@ -1,5 +1,8 @@
+import java.util.ArrayList;
 import java.util.IntSummaryStatistics;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 public class Main {
     static void main() {
@@ -9,12 +12,24 @@ public class Main {
                 new Employee(3, "Raj", "Apple", 150),
                 new Employee(4, "Ravi", "Microsoft", 1000),
                 new Employee(5, "Ivan", "Nov", 200),
-                new Employee(6, "Petr", "Qwerty", 300)
+                new Employee(6, "Petr", "Qwerty", 300),
+                new Employee(7, "Petr", "Qwerty", 300),
+                new Employee(8, "Petr", "Qwerty", 300),
+                new Employee(9, "Petr", "Qwerty", 300),
+                new Employee(10, "Petr", "Qwerty", 300),
+                new Employee(11, "Seva", "Google", 1200),
+                new Employee(12, "Igor", "Google", 1200),
+                new Employee(13, "Seva", "Google", 1200),
+                new Employee(14, "Seva", "Microsoft", 1200)
         );
 
         displayAverageMinMaxSalary(employees);
         displayAverageSalary(employees, "Google");
         displayEmployeesAvgSalary(employees);
+
+        System.out.println("====================================================================================================");
+        displayBiggestCompanies(employees);
+        displayAverageSalaryReduce(employees, "Google");
     }
 
     public static void displayAverageMinMaxSalary(List<Employee> employees) {
@@ -85,6 +100,51 @@ public class Main {
 
     //- displays out only company names with the most amount of employees
     static void displayBiggestCompanies(List<Employee> employees) {
+        if (employees == null || employees.isEmpty()) return;
+
+        Map<String, List<Employee>> empMap = employees.stream()
+                .collect(Collectors.toMap(
+                        emp -> emp.getCompany(),
+                        emp -> new ArrayList(List.of(emp)),
+                        (list1, list2) -> {
+                            list1.addAll(list2);
+                            return list1;
+                        })
+                );
+
+        int maxEmpCount = empMap.values().stream()
+                .mapToInt(
+                        List::size
+                )
+                .max()
+                .orElse(-1);
+
+        empMap.entrySet().stream()
+                .filter(
+                        e -> e.getValue().size() == maxEmpCount
+                )
+                .forEach(e -> System.out.printf(" Company %s has %d employees\n", e.getKey(), e.getValue().size()));
+    }
+
+    public static void displayAverageSalaryReduce(List<Employee> employees, String company) {
+        if (employees == null || employees.isEmpty()) {
+            System.out.println("List of employees is empty");
+            return;
+        }
+
+        long countOfEmployees = employees.stream()
+                .filter(e -> e.getCompany().equals(company))
+                .count();
+
+        long avgSalary = employees.stream()
+                .filter(e -> e.getCompany().equals(company))
+                .mapToLong(
+                        Employee::getSalary
+                )
+                .reduce(
+                        0L, (employee, employee2) -> (employee + employee2)
+                );
+        System.out.println("Average salary in one company: " + avgSalary / countOfEmployees);
 
     }
 
